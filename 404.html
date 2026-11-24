@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-sky="0 0.12" data-stars="0.22">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Page not found · Block Pit</title>
   <meta name="description" content="This page does not exist. Head back to Block Pit.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#1E1E5A">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=8bba94f">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png?v=8bba94f">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=8bba94f">
@@ -14,15 +14,41 @@
   <link rel="stylesheet" href="/styles.css?v=8bba94f">
   <link rel="stylesheet" href="/mobile.css?v=8bba94f" media="(max-width: 700px), (max-height: 500px) and (orientation: landscape)">
   <script src="/js/sky.js?v=8bba94f"></script>
-  <script src="/js/iso.js?v=8bba94f" defer></script>
-  <script src="/js/lost.js?v=8bba94f" defer></script>
+  <script src="/js/stage.js?v=8bba94f" defer></script>
+  <script src="/js/title.js?v=8bba94f" defer></script>
 </head>
-<body>
-  <main class="lost" data-ink>
-    <canvas class="lost-art" role="img" aria-label="An empty pit with a single block lying outside it."></canvas>
-    <h1>404</h1>
+<body class="sub">
+  <div class="stage" data-stage aria-hidden="true"></div>
+  <header class="nav nav-sub">
+    <div class="nav-in">
+      <a class="nav-logo" href="/" aria-label="Block Pit home"><img src="/assets/img/logo-320.png?v=8bba94f" alt="" width="44" height="44"><span lang="en">Block Pit</span></a>
+      <nav class="nav-links" aria-label="Site">
+        <a href="/#faq">About</a>
+        <a href="/contact.html">Contact</a>
+        <a data-ig href="https://www.instagram.com/playblockpit" target="_blank" rel="me noopener">Follow us</a>
+      </nav>
+      <div class="nav-end">
+        <a class="btn btn-gold nav-get" data-appstore href="https://apps.apple.com/app/id[APP_ID]">Download</a>
+      </div>
+    </div>
+  </header>
+  <main class="lost">
+    <h1 class="ink-title">404</h1>
     <p>This block missed the pit.</p>
-    <a class="btn btn-primary" href="/">Back to the pit</a>
+    <a class="btn" href="/">Back to the pit</a>
   </main>
+  <footer class="foot">
+    <ul class="social" aria-label="Block Pit on social media">
+      <li><a data-social="instagram" href="https://www.instagram.com/playblockpit" target="_blank" rel="me noopener" aria-label="Block Pit on Instagram"><img src="/assets/img/social/instagram.png?v=8bba94f" alt="" width="26" height="26"></a></li>
+      <li><a data-social="tiktok" href="https://www.tiktok.com/@playblockpit" target="_blank" rel="me noopener" aria-label="Block Pit on TikTok"><img src="/assets/img/social/tiktok.png?v=8bba94f" alt="" width="26" height="26"></a></li>
+      <li><a data-social="facebook" href="https://www.facebook.com/profile.php?id=61594310938733" target="_blank" rel="me noopener" aria-label="Block Pit on Facebook"><img src="/assets/img/social/facebook.png?v=8bba94f" alt="" width="26" height="26"></a></li>
+      <li><a data-social="x" href="https://x.com/playblockpit" target="_blank" rel="me noopener" aria-label="Block Pit on X"><img src="/assets/img/social/x.svg?v=8bba94f" alt="" width="22" height="22"></a></li>
+    </ul>
+    <nav aria-label="Footer">
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy Policy</a>
+    </nav>
+    <small>© 2026 <span lang="en">Block Pit</span></small>
+  </footer>
 </body>
 </html>

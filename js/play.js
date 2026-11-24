@@ -1151,12 +1151,6 @@
     });
   }
 
-  var HOLD = [
-    [0, 0, [2, 3, 0]], [0, 1, [3, 0, 1]], [0, 2, [1, 2]], [0, 3, [3, 0]],
-    [1, 0, [3, 2, 1, 0, 2]], [1, 1, [2, 1, 0, 3, 0]], [1, 2, [0, 3, 1]], [1, 3, [2, 1]],
-    [2, 0, [0, 1]], [2, 1, [1, 2, 1, 2]], [2, 2, [2, 0, 2, 0]], [2, 3, [0, 2, 1]],
-    [3, 0, [2, 0, 2]], [3, 1, [3, 1]], [3, 2, [0, 2]], [3, 3, [2]]
-  ];
   createPit({
     canvas: document.getElementById('pit'),
     heights: [1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5],
@@ -1166,90 +1160,5 @@
     scoreCv: document.getElementById('hud-score-cv'),
     pops: document.querySelector('.pit-wrap .pit-pops'),
     fade: document.getElementById('pit')
-  });
-  var band = document.querySelector('.band-cv');
-  if (band) createPit({
-    canvas: band,
-    gauges: document.querySelector('.band-gauge'),
-    pops: band.parentNode.querySelector('.pit-pops'),
-    streak: false,
-    camTop: 8.6,
-    hoverCap: 7.8,
-    noPoints: true,
-    center: true,
-    gaugeBeside: 10,
-    script: {
-      grid: HOLD,
-      pressure: 5,
-      steps: [
-        { cells: [[0, 0, 0]], c: 2, x: 1, z: 1 },
-        { cells: [[0, 0, 0]], c: 1, x: 1, z: 1 },
-        { cells: [[0, 0, 0]], c: 1, x: 3, z: 3 },
-        { cells: [[0, 0, 0]], c: 0, x: 2, z: 1 }
-      ],
-      hold: 2.2
-    }
-  });
-  var HOW = {
-    drop: {
-      camTop: 3.6, hoverCap: 2.2, noPoints: true,
-      script: {
-        grid: [[0, 0, [1]], [1, 0, [2]], [2, 0, [1]], [3, 0, [3]], [0, 1, [3]], [3, 1, [2]], [0, 2, [2]], [1, 3, [3]], [3, 3, [1]]],
-        steps: [{ cells: [[0, 0, 0], [1, 0, 0], [0, 0, 1]], c: 0, fx: 0, fz: 1, x: 1, z: 1, r: 1 }]
-      }
-    },
-    match: {
-      camTop: 3.4, hoverCap: 2,
-      script: {
-        grid: [[0, 0, [1]], [1, 0, [0]], [3, 0, [2]], [0, 1, [2]], [2, 1, [3]], [3, 1, [1]], [0, 3, [0]], [2, 3, [2]], [3, 3, [0]]],
-        steps: [{ cells: [[0, 0, 0]], c: 3, fx: 1, fz: 2, x: 1, z: 1 }]
-      }
-    },
-    chain: {
-      camTop: 4.6, hoverCap: 2.4,
-      script: {
-        grid: [[1, 1, [0, 1, 2, 3]], [2, 1, [1]], [1, 2, [2]], [1, 0, [3]], [0, 0, [1]], [0, 2, [3]], [2, 0, [0]], [3, 1, [2]], [2, 2, [0]], [3, 0, [3, 1]], [1, 3, [1]], [3, 3, [0]]],
-        steps: [{ cells: [[0, 0, 0]], c: 0, fx: 0, fz: 2, x: 0, z: 1 }]
-      }
-    }
-  };
-  document.querySelectorAll('canvas[data-how]').forEach(function (cv) {
-    var def = HOW[cv.getAttribute('data-how')];
-    if (!def) return;
-    def.script.pressure = 0;
-    def.script.hold = 1.6;
-    def.script.plain = true;
-    createPit({ canvas: cv, pops: cv.parentNode.querySelector('.pit-pops'), fade: cv, camTop: def.camTop, hoverCap: def.hoverCap, noPoints: def.noPoints, script: def.script });
-  });
-
-  var streakCv = document.querySelector('.streak-cv');
-  if (streakCv) createPit({
-    canvas: streakCv,
-    gauges: document.querySelector('.streak-gauge'),
-    pops: streakCv.parentNode.querySelector('.pit-pops'),
-    pressure: false,
-    camTop: 5.6,
-    center: true,
-    gaugeBeside: 14,
-    script: {
-      grid: [
-        [0, 0, [1, 0]], [0, 1, [3, 2]], [0, 2, [1, 0]], [0, 3, [3, 2]],
-        [1, 0, [2, 1]], [1, 1, [0, 3]], [1, 2, [2, 1]], [1, 3, [0, 3]],
-        [2, 0, [3, 2]], [2, 1, [1, 0]], [2, 2, [3, 2]], [2, 3, [1, 0]],
-        [3, 0, [0, 3]], [3, 1, [2, 1]], [3, 2, [0, 3]], [3, 3, [2, 1]]
-      ],
-      pressure: 0,
-      keyStreak: 5,
-      steps: [
-        { cells: [[0, 0, 0]], c: 3, x: 1, z: 1 },
-        { cells: [[0, 0, 0]], c: 2, x: 2, z: 2 },
-        { cells: [[0, 0, 0]], c: 0, x: 0, z: 2 },
-        { cells: [[0, 0, 0]], c: 1, x: 3, z: 1 },
-        { cells: [[0, 0, 0]], c: 3, x: 1, z: 3 },
-        { cells: [[0, 0, 0]], c: 2, x: 2, z: 0 },
-        { cells: [[0, 0, 0]], c: 3, x: 3, z: 3 }
-      ],
-      hold: 2.4
-    }
   });
 })();
