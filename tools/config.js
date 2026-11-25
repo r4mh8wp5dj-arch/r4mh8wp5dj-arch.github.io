@@ -6,7 +6,7 @@ const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf
 const base = cfg.baseUrl.replace(/\/?$/, '/');
 const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', 'langs.json'), 'utf8'));
 const langs = meta.languages;
-const SITE_PAGES = ['index.html', 'contact.html', 'privacy.html'];
+const SITE_PAGES = ['index.html', 'about.html', 'contact.html', 'privacy.html'];
 const pages = fs.readdirSync(ROOT).filter(f => f.endsWith('.html'));
 langs.filter(l => l.dir).forEach(l => {
   const dir = path.join(ROOT, l.dir);

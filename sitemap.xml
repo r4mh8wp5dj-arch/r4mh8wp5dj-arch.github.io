@@ -13,6 +13,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://r4mh8wp5dj-arch.github.io/"/>
   </url>
   <url>
+    <loc>https://r4mh8wp5dj-arch.github.io/about.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://r4mh8wp5dj-arch.github.io/about.html"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://r4mh8wp5dj-arch.github.io/tr/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://r4mh8wp5dj-arch.github.io/about.html"/>
+  </url>
+  <url>
+    <loc>https://r4mh8wp5dj-arch.github.io/tr/about.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://r4mh8wp5dj-arch.github.io/about.html"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://r4mh8wp5dj-arch.github.io/tr/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://r4mh8wp5dj-arch.github.io/about.html"/>
+  </url>
+  <url>
     <loc>https://r4mh8wp5dj-arch.github.io/contact.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://r4mh8wp5dj-arch.github.io/contact.html"/>
     <xhtml:link rel="alternate" hreflang="tr" href="https://r4mh8wp5dj-arch.github.io/tr/contact.html"/>

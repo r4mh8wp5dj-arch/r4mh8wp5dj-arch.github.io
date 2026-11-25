@@ -1,22 +1,30 @@
 @media (max-width: 700px) {
-  .hero-in { padding: 84px var(--gut) 28vh; gap: 14px; }
-  .title { width: min(60vw, 24vh * 1.52); }
+  .bar { gap: 9px; padding: 4px 6px 4px 14px; }
+  .bar > a { font-size: .76rem; letter-spacing: .08em; }
+  .gem { width: 6px; height: 6px; }
+  .bar .lang-ico { display: none; }
+  .bar .lang summary { padding: 0 2px; font-size: .76rem; }
+  .hero-in { padding: 76px var(--gut) 26vh; gap: 16px; }
+  .title { width: min(62vw, 24vh * 1.52); }
   .pitch { font-size: .95rem; max-width: 34ch; }
   .appstore img { height: 50px; }
-  .nav-links, .nav-logo span { display: none; }
-  .nav-in { gap: 10px; padding: 7px 8px 7px 9px; border-radius: 18px; }
-  .nav-logo img { width: 40px; height: 40px; }
-  .nav-get { height: 42px; padding: 0 16px 3px; font-size: .82rem; }
-  .lang summary { height: 40px; padding: 0 10px; }
-  .lang-ico { display: none; }
-  .slogan { font-size: 1.2rem; }
-  .legal { padding-top: 18px; }
+  .panel { padding: 26px 18px 28px; }
+  .mail-big { padding: 12px 16px; font-size: 1.05rem; }
   .toc ol { columns: 1; }
+  .social { justify-content: center; gap: 10px; }
+  .cta-panel { grid-template-columns: 1fr; grid-template-areas: "logo" "sub" "badge"; justify-items: center; row-gap: 18px; padding: 30px 20px 32px; text-align: center; }
+  .cta-logo { width: 136px; }
+  .cta-sub { align-self: auto; font-size: 1.45rem; }
+  .cta .appstore { justify-self: center; }
+  .cta .appstore img { height: 52px; }
+  .foot-bar { grid-template-columns: 1fr; grid-template-areas: "social" "nav" "copy"; justify-items: center; gap: 12px; padding: 14px 16px 12px; }
+  .foot nav { justify-content: center; gap: 6px 18px; }
+  .foot nav a { font-size: .76rem; }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
   .hero { min-height: 420px; }
-  .hero-in { padding-bottom: 26vh; gap: 14px; }
+  .hero-in { padding-bottom: 24vh; gap: 12px; }
   .title { width: min(30vw, 36vh * 1.52); }
   .pitch { font-size: .92rem; }
   .appstore img { height: 42px; }

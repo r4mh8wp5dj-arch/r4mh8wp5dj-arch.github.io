@@ -15,7 +15,7 @@ let changed = 0;
 pages.forEach(file => {
   const full = path.join(ROOT, file);
   const before = fs.readFileSync(full, 'utf8');
-  const after = before.replace(/((?:href|src)="(?:\.\.\/)?\/?(?:styles\.css|mobile\.css|js\/[\w.-]+\.js|assets\/img\/(?:favicon-\d+|apple-touch-icon|logo-\d+|icon-\d+|social\/\w+)\.png))(?:\?v=[\w.-]*)?"/g, `$1?v=${hash}"`).replace(/(assets\/img\/share\.jpg)(?:\?v=[\w.-]*)?"/g, `$1?v=${hash}"`);
+  const after = before.replace(/((?:href|src)="(?:\.\.\/)?\/?(?:styles\.css|mobile\.css|js\/[\w.-]+\.js|assets\/img\/[\w\/.-]+\.(?:png|webp|svg)))(?:\?v=[\w.-]*)?"/g, `$1?v=${hash}"`).replace(/(assets\/img\/share\.jpg)(?:\?v=[\w.-]*)?"/g, `$1?v=${hash}"`);
   if (after !== before) { fs.writeFileSync(full, after); changed++; }
 });
 

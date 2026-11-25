@@ -7,7 +7,7 @@ const base = cfg.baseUrl.replace(/\/?$/, '/');
 const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', 'langs.json'), 'utf8'));
 const langs = meta.languages;
 const def = langs.find(l => l.code === meta.default);
-const PAGES = ['index.html', 'contact.html', 'privacy.html'];
+const PAGES = ['index.html', 'about.html', 'contact.html', 'privacy.html'];
 
 function readJson(file) { return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}; }
 function esc(s) { return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;'); }

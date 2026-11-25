@@ -4,10 +4,11 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var me = document.currentScript, ROOT = me ? me.src.replace(/js\/stage\.js.*$/, '') : '';
   var MAX_STEP = 0.05;
-  function el(tag, cls, parent) { var e = document.createElement(tag); e.className = cls; parent.appendChild(e); return e; }
+  function el(tag, cls, parent) { var e = document.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); parent.appendChild(e); return e; }
 
   function Stage(root) {
     this.root = root;
+    this.lift = parseFloat(root.getAttribute('data-lift')) || 0;
     this.layers = [0, 1, 2].map(function (i) {
       var wrap = el('div', 'sky-layer sky-layer-' + i, root);
       return { wrap: wrap, canvas: el('canvas', 'sky-px', wrap) };
@@ -30,7 +31,7 @@
     var key = k + ':' + wsky + ':' + dpr;
     this.dpr = dpr; this.k = k; this.wsky = wsky;
     var cssH = rows * k / dpr, cssW = wsky * S.RES * k / dpr;
-    this.top = Math.round((h - cssH) / 2 * dpr) / dpr;
+    this.top = Math.round(((h - cssH) / 2 - this.lift * h) * dpr) / dpr;
     this.left = Math.round((w - cssW) / 2 * dpr) / dpr;
     this.unit = k / dpr;
     if (key === this.key) { this.place(cssW, cssH); return; }

@@ -3,14 +3,14 @@
   if (!roots.length) return;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var me = document.currentScript, ROOT = me ? me.src.replace(/js\/title\.js.*$/, '') : '';
-  var ART = 4, PAD = [9, 9, 31, 18], TEXT_H = 90, TRACKING = 4.784, LINE_GAP = -21.528, TOP = 4;
+  var ART = 8, PAD = [9, 9, 31, 18], TEXT_H = 90, TRACKING = 4.784, LINE_GAP = -21.528, TOP = 4;
   var WIDTH = 258.6, HEIGHT = 172, BLEED = 34;
   var FLOW_SPEED = 0.35 * 1.8, SPACING = 0.42, SAMPLES = 4, ROWS = [0, 0.25, 0.52, 0.78, 1];
   var DROP_ALPHA = 0.32, FLOAT = 3, FLOAT_PERIOD = 3.2, WAVE_STEP = 0.5;
   var SHINE_SWEEP = 1.3, SHINE_REST = 3.2, SHINE_W = 54, SHINE_SLANT = 18;
   var LINES = [
-    [{ i: 0, adv: 49.75, tilt: -3, lift: 1.196 }, { i: 1, adv: 39.75, tilt: 2, lift: -2.392 }, { i: 2, adv: 50.5, tilt: -2, lift: 1.196 }, { i: 3, adv: 48, tilt: 3, lift: -3.588 }, { i: 4, adv: 51.25, tilt: -2, lift: 1.196 }],
-    [{ i: 6, adv: 49.25, tilt: 3, lift: -2.392 }, { i: 7, adv: 26, tilt: -3, lift: 2.392 }, { i: 8, adv: 42, tilt: 2, lift: -1.196 }]
+    [{ i: 0, adv: 49.75, tilt: -3, lift: 1.196 }, { i: 1, adv: 39.625, tilt: 2, lift: -2.392 }, { i: 2, adv: 50.5, tilt: -2, lift: 1.196 }, { i: 3, adv: 48, tilt: 3, lift: -3.588 }, { i: 4, adv: 51.125, tilt: -2, lift: 1.196 }],
+    [{ i: 6, adv: 49.125, tilt: 3, lift: -2.392 }, { i: 7, adv: 26, tilt: -3, lift: 2.392 }, { i: 8, adv: 41.875, tilt: 2, lift: -1.196 }]
   ];
   var LETTERS = 9;
 
@@ -65,7 +65,7 @@
     var x = (full - w) / 2, y = TOP + li * (TEXT_H + LINE_GAP);
     line.forEach(function (g) {
       var L = { i: g.i, x: x, y: y, line: li, adv: g.adv, tilt: g.tilt * Math.PI / 180, lift: g.lift, img: {} };
-      ['drop', 'body', 'face', 'gloss'].forEach(function (k) { var im = new Image(); im.src = ROOT + 'assets/img/title/g' + g.i + '-' + k + '.png'; L.img[k] = im; });
+      ['drop', 'body', 'face', 'gloss'].forEach(function (k) { var im = new Image(); im.src = ROOT + 'assets/img/title/g' + g.i + '-' + k + '.webp'; L.img[k] = im; });
       placed.push(L);
       x += g.adv + TRACKING;
     });
@@ -116,7 +116,7 @@
     var s = this.unit * this.dpr, b = this.bleed * this.dpr, span = LETTERS * SPACING;
     var fullPx = full * s, cycle = TONES.length / span * fullPx, margin = b + 2;
     var from = -cycle - margin, to = fullPx + margin, width = Math.ceil(to - from);
-    var cols = Math.ceil((to - from) / fullPx * span * SAMPLES) + 2, step = Math.max(2, Math.round(2 * this.dpr));
+    var cols = Math.ceil((to - from) / fullPx * span * SAMPLES) + 2, step = 1;
     var picked = [];
     for (var c = 0; c < cols; c++) picked.push(flowing(-span * (from + (to - from) * c / (cols - 1)) / fullPx));
     this.cycle = cycle; this.from = from; this.fullPx = fullPx; this.span = span;
