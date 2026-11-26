@@ -9,7 +9,7 @@
   function createPit(opts) {
     var canvas = opts.canvas;
     if (!canvas) return;
-    var elScore = opts.score || null, scoreCv = opts.scoreCv || null, blobCv = document.createElement('canvas');
+    var elScore = opts.score || null, scoreCv = opts.scoreCv || null;
     var gauges = opts.gauges, elPops = opts.pops, wrap = canvas.parentNode, fader = opts.fade || wrap, reduce = I.reduce;
     var script = opts.script || null, stepIdx = 0, endT = 0, doomT = 0, drops = 0, gray = null, marks = { key: '', t: 0 };
 
@@ -26,11 +26,12 @@
     var ctx, cw = 0, ch = 0;
     var FIRE = { core: [255, 242, 191], mid: [255, 199, 89], deep: [209, 20, 13], low: [255, 107, 15], high: [255, 199, 51], cap: [255, 247, 224] };
     var PAL = {
-      cyan: steps([0, 184, 204], [102, 242, 255]),
-      lime: steps([76, 187, 23], [184, 245, 66]),
+      cyan: [[0, 184, 204], [25, 212, 232], [63, 232, 245], [102, 242, 255]],
+      lime: [[76, 187, 23], [101, 212, 0], [143, 232, 0], [184, 245, 66]],
       fire: [[232, 16, 42], [255, 61, 26], [255, 115, 0], [255, 140, 16]],
       ember: steps([255, 42, 26], [255, 224, 77])
     };
+    var REST_GLOW = 0.75;
     var TIERS = [null, { peak: 1.9, heat: 0.25, speed: 1.5, dur: 0.5 }, { peak: 2.2, heat: 0.5, speed: 3, dur: 1.2 }, { peak: 2.6, heat: 0.75, speed: 6, dur: 2.2 }];
 
     function steps(a, b) { return [0, 1 / 3, 2 / 3, 1].map(function (t) { return a.map(function (v, i) { return v + (b[i] - v) * t; }); }); }
@@ -688,7 +689,7 @@
       flashes = flashes.filter(function (f) { return clock - f.t < 0.13; });
       var over = gray ? easeInOut((clock - gray.t) / 0.6) : 0;
       if (lift < 0 || (reduce && !gray)) lift = camTop(); else if (!gray) lift += (camTop() - lift) * Math.min(1, dt * 3);
-      if (!reduce) chan.flow += (1 - over) * dt / 8 * (1 + (chan.tier && clock - chan.tierT < TIERS[chan.tier].dur ? TIERS[chan.tier].speed : 0)) * (streak >= 6 ? 2 : 1);
+      if (!reduce) chan.flow += (1 - over) * dt / 12 * (1 + (chan.tier && clock - chan.tierT < TIERS[chan.tier].dur ? TIERS[chan.tier].speed : 0)) * (streak >= 6 ? 2 : 1);
       if (chan.t >= 0) {
         var e = clock - chan.t;
         chan.gain = e < 0.08 ? chan.from + (chan.peak - chan.from) * e / 0.08 : 1 + (chan.peak - 1) * Math.pow(1 - Math.min(1, (e - 0.08) / 0.6), 3);
@@ -708,8 +709,8 @@
       streakView.pulse += streakView.pv * dt;
     }
 
-    function channelPalette(led) {
-      var rest = [0.55, 0.7, 0.85, 1].map(function (k) { return led.map(function (v) { return v * k; }); });
+    function channelPalette() {
+      var rest = I.ring.rest.map(function (c) { return c.map(function (v) { return v * REST_GLOW; }); });
       if (streak >= 6) rest = PAL.ember;
       if (!chan.tier) return rest;
       var e = clock - chan.tierT, T = TIERS[chan.tier];
@@ -721,11 +722,6 @@
 
     function render(now) {
       ctx.clearRect(0, 0, cw, ch);
-      var sky = window.BP.sky, led = [115, 204, 255];
-      if (sky) {
-        var r = wrap.getBoundingClientRect(), dh = Math.max(1, document.documentElement.scrollHeight);
-        led = sky.led(sky.pageU((window.scrollY + r.top + r.height / 2) / dh));
-      }
       var fit = I.fitCam(VIEW, cw, ch, 4, -0.6, lift < 0 ? camTop() : lift, cw < 500 ? 0.03 : 0.06, [2, 2, 2]);
       var yaw = YAW0 + spin.from + (spin.to - spin.from) * easeInOut((clock - spin.t) / spin.dur);
       cam.M = I.view(yaw, ELEV); cam.s = fit.s; cam.x = fit.x + cw * (opts.shiftX || 0); cam.y = fit.y; cam.pivot = fit.pivot;
@@ -741,9 +737,9 @@
         if (gauges.style.left !== gl) gauges.style.left = gl;
         if (gauges.style.top !== gt) gauges.style.top = gt;
       }
-      var dim = gray ? easeInOut((clock - gray.t) / 0.6) : 0, pal = channelPalette(led);
+      var dim = gray ? easeInOut((clock - gray.t) / 0.6) : 0, pal = channelPalette();
       if (dim) pal = pal.map(function (c) { return c.map(function (v, i) { return v + (CHAN_GRAY[i] - v) * dim; }); });
-      var chanOpts = { led: led, palette: pal, gain: 1 + (chan.gain - 1) * (1 - dim), flow: chan.flow };
+      var chanOpts = { palette: pal, gain: 1 + (chan.gain - 1) * (1 - dim), flow: chan.flow };
       I.plate(ctx, cam, chanOpts);
 
       var items = [], wk = phase === 'wipe' ? Math.max(0, (wipeT - 0.5) / 0.45) : 0;
@@ -919,50 +915,14 @@
       };
     }
 
-    var BLOBS = [[350, 0.85], [120, 0.8], [28, 0.88], [155, 0.8], [48, 0.85], [310, 0.78], [210, 0.78]].map(function (b) {
-      var h = b[0] / 60, c = b[1], x = c * (1 - Math.abs(h % 2 - 1)), m = 1 - c;
-      var r = h < 1 ? [c, x, 0] : h < 2 ? [x, c, 0] : h < 3 ? [0, c, x] : h < 4 ? [0, x, c] : h < 5 ? [x, 0, c] : [c, 0, x];
-      return r.map(function (v) { return Math.round((v + m) * 255); });
-    });
-
     function drawScore(now) {
-      var dpr = Math.min(window.devicePixelRatio || 1, 2), w = scoreCv.width / dpr, h = scoreCv.height / dpr;
-      var g = scoreCv.getContext('2d'), t = reduce ? 3 : now / 1000, text = String(Math.round(shown)), size = Math.min(46, h * 0.62);
-      if (blobCv.width !== scoreCv.width || blobCv.height !== scoreCv.height) { blobCv.width = scoreCv.width; blobCv.height = scoreCv.height; }
-      var b = blobCv.getContext('2d');
-      b.setTransform(dpr, 0, 0, dpr, 0, 0);
-      b.globalCompositeOperation = 'source-over';
-      b.clearRect(0, 0, w, h);
-      b.fillStyle = '#FFE9B0';
-      b.fillRect(0, 0, w, h);
-      var d = h * 1.2, cycle = w + d * 2, speed = cycle / 10;
-      BLOBS.forEach(function (c, i) {
-        var raw = ((t * speed + i / BLOBS.length * cycle) % cycle + cycle) % cycle, x = raw - d;
-        var y = h / 2 + Math.sin(t * (0.5 + i * 0.07) + i * 1.7) * h * 0.28, pr = Math.cos((raw / cycle - 0.5) * 2 * Math.PI);
-        var R = d / 2 + 4, al = 0.55 + 0.45 * (pr + 1) / 2;
-        var gr = b.createRadialGradient(x, y, 0, x, y, R);
-        gr.addColorStop(0, rgb(c, al)); gr.addColorStop((d / 2 - 4) / R, rgb(c, al)); gr.addColorStop(1, rgb(c, 0));
-        b.fillStyle = gr;
-        b.beginPath(); b.arc(x, y, R, 0, 6.2832); b.fill();
-      });
-      b.globalCompositeOperation = 'destination-in';
-      b.fillStyle = '#000';
-      b.font = '700 ' + size + 'px Nippo';
-      b.textAlign = 'center';
-      b.textBaseline = 'middle';
-      b.save(); b.translate(w / 2, h / 2); b.scale(flashS.v, flashS.v); b.fillText(text, 0, 2); b.restore();
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, w, h);
-      g.save();
-      g.translate(w / 2, h / 2); g.scale(flashS.v, flashS.v);
-      g.font = '700 ' + size + 'px Nippo';
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 1.5; g.shadowOffsetY = 1;
-      g.lineJoin = 'miter'; g.lineWidth = 3.3; g.strokeStyle = '#000';
-      g.strokeText(text, 0, 2);
-      g.restore();
+      var S = window.BP.score, g = scoreCv.getContext('2d');
+      if (!S) return;
+      var H = scoreCv.height, W = scoreCv.width, L = S.layout(String(Math.round(shown)));
+      var unit = H / (L.h * 1.1);
       g.setTransform(1, 0, 0, 1, 0, 0);
-      g.drawImage(blobCv, 0, 0);
+      g.clearRect(0, 0, W, H);
+      S.draw(g, String(Math.round(shown)), { x: W / 2, y: H / 2, center: true, unit: unit, scale: flashS.v, phase: reduce ? 0 : now / 1000 * S.FLOW_SPEED });
     }
 
 

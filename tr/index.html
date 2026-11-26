@@ -51,11 +51,15 @@
   <link rel="stylesheet" href="../mobile.css?v=0a474a8" media="(max-width: 700px), (max-height: 500px) and (orientation: landscape)">
   <script src="../js/lang.js?v=0a474a8"></script>
   <script src="../js/sky.js?v=0a474a8"></script>
-  <script src="../js/stage.js?v=0a474a8" defer></script>
+  <script src="../js/rise.js?v=0a474a8" defer></script>
+  <script src="../js/candy.js?v=0a474a8" defer></script>
   <script src="../js/title.js?v=0a474a8" defer></script>
+  <script src="../js/score.js?v=0a474a8" defer></script>
+  <script src="../js/iso.js?v=0a474a8" defer></script>
+  <script src="../js/play.js?v=0a474a8" defer></script>
 </head>
 <body class="home" data-i18n-attr="data-t-full:t.full;data-t-fire:t.fire;data-t-chain:t.chain" data-t-full="Pit doldu!" data-t-fire="Alev aldı!" data-t-chain="Zincir x{n}!">
-  <div class="stage" data-stage aria-hidden="true"></div>
+  <div class="rise" data-rise="page" aria-hidden="true"></div>
   <header class="top">
     <nav class="bar" data-i18n-attr="aria-label:nav.site" aria-label="Site">
       <a href="./" aria-current="page" data-i18n="nav.homeLink">Ana sayfa</a>
@@ -72,28 +76,33 @@
     <section class="hero">
       <div class="hero-in">
         <h1 class="title" data-title><span class="vh" lang="en">Block Pit</span></h1>
-        <p class="pitch" data-i18n="home.pitch">Block Pit, iPhone için ücretsiz bir 3D blok bulmacası. Renkli blokları sürükle, bırak ve eşleştir; zincirleme patlamaların keyfini çıkar, en yüksek skorunu kovala. Öğrenmesi kolay, oynaması keyifli, bırakması zor.</p>
+        <p class="motto" data-i18n-attr="aria-label:motto.aria" aria-label="Bırak. Eşle. Zincirle."><span data-i18n="motto.drop" aria-hidden="true">Bırak</span><i class="gem gem-r" aria-hidden="true"></i><span data-i18n="motto.match" aria-hidden="true">Eşle</span><i class="gem gem-y" aria-hidden="true"></i><span data-i18n="motto.chain" aria-hidden="true">Zincirle</span></p>
+        <p class="pitch" data-i18n="home.pitch"><span lang="en">Block Pit</span>, ücretsiz bir 3D blok bulmaca oyunu. Blokları bırak, renkleri eşle, zincirleme patlamalar başlat ve yerden uzaya kadar yüksel.</p>
         <a class="appstore" data-appstore href="https://apps.apple.com/app/id[APP_ID]" data-i18n-attr="aria-label:badge.aria" aria-label="Block Pit'i App Store'dan indir"><img src="../assets/img/badges/app-store-black.svg?v=0a474a8" alt="" width="120" height="40"></a>
       </div>
     </section>
 
-    <section class="play" hidden aria-labelledby="play-h">
-      <h2 id="play-h" class="vh" data-i18n="demo.h">Oynanışını izle</h2>
-      <div class="pit-wrap">
-        <canvas id="pit" role="img" data-i18n-attr="aria-label:demo.aria" aria-label="Kendi kendine oynayan Block Pit: parçalar pit'e düşüyor, aynı renkler patlıyor."></canvas>
-        <div class="pit-pops" aria-hidden="true"></div>
-        <div class="hud">
-          <div class="hud-score">
-            <small data-i18n="demo.score">Skor</small>
-            <canvas id="hud-score-cv" aria-hidden="true"></canvas>
-            <b id="hud-score" class="vh" aria-live="polite">0</b>
+    <section class="show" aria-labelledby="play-h">
+      <div class="show-in">
+        <div class="play">
+          <h2 id="play-h" class="vh" data-i18n="demo.h">Oynanışını izle</h2>
+          <div class="pit-wrap">
+            <canvas id="pit" role="img" data-i18n-attr="aria-label:demo.aria" aria-label="Kendi kendine oynayan Block Pit: parçalar pit'e düşüyor, aynı renkler patlıyor."></canvas>
+            <div class="pit-pops" aria-hidden="true"></div>
+            <div class="hud">
+              <div class="hud-score">
+                <canvas id="hud-score-cv" aria-hidden="true"></canvas>
+                <b id="hud-score" class="vh" aria-live="off">0</b>
+              </div>
+            </div>
           </div>
         </div>
+        <p class="show-text" data-i18n="show.text">Renkli parçaları küçük bir <span lang="en">pit</span>'e bırak. Aynı renkte birbirine değen bloklar patlar, üstteki bloklar boşluğa düşer ve zincirleme patlamalar başlar. Her hamle seni biraz daha yükseltir: yerden uzaya kadar.</p>
       </div>
     </section>
 
-    <section class="faq" aria-labelledby="faq-h">
-      <div class="panel faq-panel">
+    <div class="sheet" data-moon>
+      <section class="faq" aria-labelledby="faq-h">
         <h2 id="faq-h" class="panel-title" data-i18n="faq.h">Merak edilenler</h2>
         <div class="faq-list">
           <details class="faq-item"><summary><span data-i18n="faq.q1"><span lang="en">Block Pit</span> ücretsiz mi?</span><i class="faq-i" aria-hidden="true"></i></summary><p data-i18n="faq.a1">Evet. <span lang="en">Block Pit</span>'i indirmek de oynamak da ücretsiz.</p></details>
@@ -103,16 +112,13 @@
           <details class="faq-item"><summary><span data-i18n="faq.q5">Hangi cihazlarda oynayabilirim?</span><i class="faq-i" aria-hidden="true"></i></summary><p data-i18n="faq.a5"><span lang="en">Block Pit</span> iPhone için yapıldı.</p></details>
           <details class="faq-item"><summary><span data-i18n="faq.q6">Ne zaman oynayabilirim?</span><i class="faq-i" aria-hidden="true"></i></summary><p data-i18n="faq.a6"><span lang="en">Block Pit</span> yakında App Store'da. Çıkış haberini ilk duymak için Instagram'da <a data-ig href="https://www.instagram.com/playblockpit" target="_blank" rel="noopener">@playblockpit</a> hesabını takip et.</p></details>
         </div>
-      </div>
-    </section>
-
-    <section class="cta" aria-label="App Store" data-i18n-attr="aria-label:cta.aria">
-      <div class="panel cta-panel">
-      <img class="cta-logo" src="../assets/img/logo-320.png?v=0a474a8" data-i18n-attr="alt:cta.icon" alt="Block Pit uygulama simgesi" width="128" height="128">
-      <p class="cta-sub" data-i18n="cta.sub">App Store'da ücretsiz.</p>
-      <a class="appstore" data-appstore href="https://apps.apple.com/app/id[APP_ID]" data-i18n-attr="aria-label:badge.aria" aria-label="Block Pit'i App Store'dan indir"><img src="../assets/img/badges/app-store-black.svg?v=0a474a8" alt="" width="120" height="40"></a>
-      </div>
-    </section>
+      </section>
+      <section class="cta" aria-label="App Store" data-i18n-attr="aria-label:cta.aria">
+        <img class="cta-logo" src="../assets/img/logo-320.png?v=0a474a8" data-i18n-attr="alt:cta.icon" alt="Block Pit uygulama simgesi" width="128" height="128">
+        <p class="cta-sub" data-i18n="cta.sub">App Store'da ücretsiz.</p>
+        <a class="appstore" data-appstore href="https://apps.apple.com/app/id[APP_ID]" data-i18n-attr="aria-label:badge.aria" aria-label="Block Pit'i App Store'dan indir"><img src="../assets/img/badges/app-store-black.svg?v=0a474a8" alt="" width="120" height="40"></a>
+      </section>
+    </div>
   </main>
 
   <footer class="foot">

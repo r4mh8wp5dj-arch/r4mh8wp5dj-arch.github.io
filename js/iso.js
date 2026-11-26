@@ -286,6 +286,43 @@
   var PLATE = [61, 68, 84];
   function shade(rgb, b) { return 'rgb(' + rgb.map(function (c) { return Math.round(Math.min(255, c * b)); }).join(',') + ')'; }
 
+  var FLOOR = (function () {
+    var tint = [0.0627, 0.0902, 0.1647], ref = 0.83;
+    function lv(l) { return tint.map(function (v) { return Math.min(255, v * l / ref * 255); }); }
+    return { gap: lv(0.46), center: lv(0.72), edge: lv(0.94), vignette: 0.28, size: 0.94, chamfer: 0.14, texel: 128 };
+  })();
+  var floorCache = {};
+  function floorTexture(n) {
+    if (floorCache[n]) return floorCache[n];
+    var cell = FLOOR.texel, cv = document.createElement('canvas');
+    cv.width = cv.height = cell * n;
+    var g = cv.getContext('2d'), gap = (1 - FLOOR.size) / 2 * cell, r = FLOOR.chamfer * cell, w = cell - gap * 2;
+    g.fillStyle = css(FLOOR.gap);
+    g.fillRect(0, 0, cv.width, cv.height);
+    for (var x = 0; x < n; x++) for (var z = 0; z < n; z++) {
+      var x0 = x * cell + gap, z0 = z * cell + gap, cx = x0 + w / 2, cz = z0 + w / 2;
+      g.beginPath();
+      g.moveTo(x0 + r, z0);
+      g.arcTo(x0 + w, z0, x0 + w, z0 + w, r);
+      g.arcTo(x0 + w, z0 + w, x0, z0 + w, r);
+      g.arcTo(x0, z0 + w, x0, z0, r);
+      g.arcTo(x0, z0, x0 + w, z0, r);
+      g.closePath();
+      var gr = g.createRadialGradient(cx, cz, 0, cx, cz, Math.hypot(w, w) / 2);
+      gr.addColorStop(0, css(FLOOR.center));
+      gr.addColorStop(1, css(FLOOR.edge));
+      g.fillStyle = gr;
+      g.fill();
+    }
+    var half = cv.width / 2, v = g.createRadialGradient(half, half, 0, half, half, cv.width * 0.72);
+    v.addColorStop(0.55, 'rgba(0,0,0,0)');
+    v.addColorStop(1, 'rgba(0,0,0,' + FLOOR.vignette + ')');
+    g.fillStyle = v;
+    g.fillRect(0, 0, cv.width, cv.height);
+    floorCache[n] = cv;
+    return cv;
+  }
+
   function plate(ctx, cam, o) {
     o = o || {};
     var n = o.n || 4, c = n / 2, s = cam.s;
@@ -319,38 +356,23 @@
     ctx.fillStyle = shade(PLATE, 1.08);
     ctx.fill();
     path(ctx, cam, rr(open, 0.04, rimY, c, 2));
-    ctx.fillStyle = '#0D1016';
+    ctx.fillStyle = css(FLOOR.gap);
     ctx.fill();
-    path(ctx, cam, [[0, 0, 0], [n, 0, 0], [n, 0, n], [0, 0, n]]);
-    ctx.fillStyle = '#181C26';
-    ctx.fill();
-
-    var gw = Math.max(0.8, s * 0.05), bw = Math.max(0.6, s * 0.03), ins = 0.06;
-    ctx.lineCap = 'round';
-    for (var x = 0; x < n; x++) for (var z = 0; z < n; z++) {
-      var a = [x + ins, 0, z + ins], b = [x + 1 - ins, 0, z + ins], d = [x + 1 - ins, 0, z + 1 - ins], e = [x + ins, 0, z + 1 - ins];
-      path(ctx, cam, [e, a, b], false);
-      ctx.strokeStyle = 'rgba(0,0,0,0.38)';
-      ctx.lineWidth = bw;
-      ctx.stroke();
-      path(ctx, cam, [b, d, e], false);
-      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-      ctx.stroke();
-    }
-    ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-    ctx.lineWidth = gw;
-    for (var k = 1; k < n; k++) {
-      path(ctx, cam, [[k, 0, 0], [k, 0, n]], false); ctx.stroke();
-      path(ctx, cam, [[0, 0, k], [n, 0, k]], false); ctx.stroke();
-    }
+    var p0 = project(cam, 0, 0, 0), px = project(cam, n, 0, 0), pz = project(cam, 0, 0, n), tex = floorTexture(n);
+    ctx.save();
+    ctx.transform((px[0] - p0[0]) / tex.width, (px[1] - p0[1]) / tex.width, (pz[0] - p0[0]) / tex.height, (pz[1] - p0[1]) / tex.height, p0[0], p0[1]);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(tex, 0, 0);
+    ctx.restore();
 
     ring(ctx, cam, o);
     ctx.restore();
   }
 
+  var RING = { width: 0.17, corner: 0.17, segments: 12, wave: 0.14, rest: [[10, 61, 145], [20, 80, 184], [30, 99, 214], [46, 123, 240]] };
   function ringPoints(o) {
-    var n = o.n || 4, c = n / 2, open = c + 0.02;
-    var pts = rr(open + 0.055, 0.135, 0.004, c, 8), acc = [0];
+    var n = o.n || 4, c = n / 2, half = c + 0.02 + 0.005 + RING.width / 2;
+    var pts = rr(half, RING.corner, 0.025, c, 10), acc = [0];
     for (var i = 1; i <= pts.length; i++) {
       var a = pts[i - 1], b = pts[i % pts.length];
       acc.push(acc[i - 1] + Math.hypot(b[0] - a[0], b[2] - a[2]));
@@ -358,20 +380,9 @@
     return { pts: pts, acc: acc, len: acc[acc.length - 1] };
   }
 
-  function channelPalette(o) {
-    if (o.palette) return o.palette;
-    var led = o.led || [115, 204, 255];
-    return [0.32, 0.58, 0.84, 1.1].map(function (k) { return led.map(function (v) { return Math.min(255, v * k); }); });
-  }
-
   function ring(ctx, cam, o) {
-    var n = o.n || 4, c = n / 2, s = cam.s;
     var gain = o.gain == null ? 1 : o.gain, flow = o.flow || 0;
-    var pal = channelPalette(o), R = ringPoints(o);
-    ctx.save();
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'butt';
-    var N = 288, pts = R.pts;
+    var pal = o.palette || RING.rest, R = ringPoints(o), pts = R.pts, N = 360;
     function at(d) {
       for (var i = 1; i < R.acc.length; i++) {
         if (d <= R.acc[i]) {
@@ -381,41 +392,24 @@
       }
       return pts[0];
     }
-    function colorAt(pos) {
-      var x = ((pos * 12) % 4 + 4) % 4, i = Math.floor(x), f = x - i;
-      f = 0;
-      var a = pal[i], b = pal[(i + 1) % 4];
-      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f].map(function (v) { return Math.min(255, v * gain); });
+    function colorAt(u) {
+      var along = ((u - flow) % 1 + 1) % 1, x = along * RING.segments, i = Math.floor(x), f = x - i;
+      var bl = f * f * (3 - 2 * f), a = pal[i % 4], b = pal[(i + 1) % 4];
+      var w = (1 - RING.wave + RING.wave * (0.5 + 0.5 * Math.cos(2 * Math.PI * f))) * gain;
+      return [0, 1, 2].map(function (k) { return Math.min(255, (a[k] + (b[k] - a[k]) * bl) * w); });
     }
     var sp = [];
-    for (var k = 0; k <= N; k++) { var w = at(k / N * R.len); sp.push(project(cam, w[0], w[1], w[2])); }
-    var avg = [0, 0, 0];
-    pal.forEach(function (c2) { avg[0] += c2[0] / 4; avg[1] += c2[1] / 4; avg[2] += c2[2] / 4; });
-    avg = avg.map(function (v) { return Math.min(255, v * gain); });
-    ctx.lineCap = 'butt';
-    ctx.lineJoin = 'miter';
-    ctx.beginPath();
-    sp.forEach(function (q, i) { if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
-    ctx.closePath();
-    ctx.strokeStyle = css(avg, 0.55);
-    ctx.lineWidth = Math.max(1.4, s * 0.1);
-    ctx.shadowColor = css(avg);
-    ctx.shadowBlur = Math.max(4, s * 0.4) * Math.min(2, gain);
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-    var cols = [];
-    for (var j = 0; j < N; j++) cols.push(colorAt((j + 0.5) / N + flow));
-    ctx.lineWidth = Math.max(1.3, s * 0.09);
-    var j2 = 0;
-    while (j2 < N) {
-      var start = j2, c1 = cols[j2], key1 = c1.map(Math.round).join(',');
-      while (j2 + 1 < N && cols[j2 + 1].map(Math.round).join(',') === key1) j2++;
+    for (var k = 0; k <= N; k++) { var p = at(k / N * R.len); sp.push(project(cam, p[0], p[1], p[2])); }
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(1.4, cam.s * RING.width);
+    for (var j = 0; j < N; j++) {
       ctx.beginPath();
-      ctx.moveTo(sp[start][0], sp[start][1]);
-      for (var q2 = start + 1; q2 <= Math.min(N, j2 + 1); q2++) ctx.lineTo(sp[q2][0], sp[q2][1]);
-      ctx.strokeStyle = css(c1);
+      ctx.moveTo(sp[j][0], sp[j][1]);
+      ctx.lineTo(sp[j + 1][0], sp[j + 1][1]);
+      ctx.strokeStyle = css(colorAt((j + 0.5) / N));
       ctx.stroke();
-      j2++;
     }
     ctx.restore();
   }
@@ -475,7 +469,7 @@
     HEX: HEX, RGB: RGB, SHAPES: SHAPES,
     mul: mul, rotX: rotX, rotY: rotY, rotZ: rotZ, view: view, tf: tf,
     cubes: cubes, project: project, unproject: unproject, poly: poly,
-    plate: plate, fitCam: fitCam, faces: FACES, rotCells: rotCells, randomShape: randomShape,
+    plate: plate, ring: RING, fitCam: fitCam, faces: FACES, rotCells: rotCells, randomShape: randomShape,
     fit: fit, visible: visible,
     reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches
   };

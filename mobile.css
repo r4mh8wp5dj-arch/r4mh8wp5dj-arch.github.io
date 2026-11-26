@@ -4,27 +4,37 @@
   .gem { width: 6px; height: 6px; }
   .bar .lang-ico { display: none; }
   .bar .lang summary { padding: 0 2px; font-size: .76rem; }
-  .hero-in { padding: 76px var(--gut) 26vh; gap: 16px; }
+  .hero-in { padding: 76px var(--gut) 12vh; gap: 16px; }
   .title { width: min(62vw, 24vh * 1.52); }
-  .pitch { font-size: .95rem; max-width: 34ch; }
+  .pitch { font-size: 1rem; max-width: 34ch; }
   .appstore img { height: 50px; }
   .panel { padding: 26px 18px 28px; }
   .mail-big { padding: 12px 16px; font-size: 1.05rem; }
   .toc ol { columns: 1; }
   .social { justify-content: center; gap: 10px; }
-  .cta-panel { grid-template-columns: 1fr; grid-template-areas: "logo" "sub" "badge"; justify-items: center; row-gap: 18px; padding: 30px 20px 32px; text-align: center; }
-  .cta-logo { width: 136px; }
-  .cta-sub { align-self: auto; font-size: 1.45rem; }
-  .cta .appstore { justify-self: center; }
+  .cta { gap: 16px; }
+  .cta-logo { width: 116px; }
+  .cta-sub { font-size: 1.4rem; }
+  .sheet > section { padding: 26px 18px 28px; }
+  .motto { gap: 10px; font-size: 1rem; letter-spacing: .12em; }
+  .motto .gem { width: 6px; height: 6px; }
+  .show { padding-top: 8px; padding-bottom: 48px; }
+  .show-in { gap: 18px; }
+  .show-text { font-size: 1.12rem; line-height: 1.5; }
+  .pit-wrap { width: 92vw; }
+  .hud-score, #hud-score-cv { width: 200px; }
+  #hud-score-cv { height: 72px; }
+  .home .foot { padding-bottom: 54vh; }
+  .foot-bar { padding: 16px 16px 12px; }
   .cta .appstore img { height: 52px; }
-  .foot-bar { grid-template-columns: 1fr; grid-template-areas: "social" "nav" "copy"; justify-items: center; gap: 12px; padding: 14px 16px 12px; }
+  .foot-bar { grid-template-columns: 1fr; grid-template-areas: "social" "nav" "copy"; justify-items: center; gap: 12px; }
   .foot nav { justify-content: center; gap: 6px 18px; }
   .foot nav a { font-size: .76rem; }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
   .hero { min-height: 420px; }
-  .hero-in { padding-bottom: 24vh; gap: 12px; }
+  .hero-in { padding-bottom: 10vh; gap: 12px; }
   .title { width: min(30vw, 36vh * 1.52); }
   .pitch { font-size: .92rem; }
   .appstore img { height: 42px; }
