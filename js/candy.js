@@ -34,10 +34,10 @@
     if (h >= 1) h -= 1;
     return fromHsb(h, x[1] + (y[1] - x[1]) * f, x[2] + (y[2] - x[2]) * f);
   }
-  function flowing(at) {
-    var n = TONES.length, w = at % n;
+  function flowing(at, set) {
+    var T = set || TONES, n = T.length, w = at % n;
     if (w < 0) w += n;
-    var i = Math.floor(w), a = TONES[i % n], b = TONES[(i + 1) % n], f = w - i;
+    var i = Math.floor(w), a = T[i % n], b = T[(i + 1) % n], f = w - i;
     return { light: mixRgb(a.light, b.light, f), base: mixRgb(a.base, b.base, f), deep: mixRgb(a.deep, b.deep, f) };
   }
   function css(c) { return 'rgb(' + Math.round(c[0] * 255) + ',' + Math.round(c[1] * 255) + ',' + Math.round(c[2] * 255) + ')'; }
@@ -46,5 +46,5 @@
   function mixLinear(a, b, f) { return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
 
   window.BP = window.BP || {};
-  window.BP.candy = { TONES: TONES, flowing: flowing, css: css, shade: shade, mixLinear: mixLinear, FLOW_SPEED: 0.35 * 1.8, SPACING: 0.42, SAMPLES: 4, ROWS: [0, 0.25, 0.52, 0.78, 1] };
+  window.BP.candy = { tone: tone, mixRgb: mixRgb, TONES: TONES, FIRE: [tone([1, 0.784, 0.341], [1, 0.722, 0.149], [1, 0.349, 0.051]), tone([1, 0.722, 0.149], [1, 0.541, 0.239], [0.722, 0.059, 0.039])], flowing: flowing, css: css, shade: shade, mixLinear: mixLinear, FLOW_SPEED: 0.35 * 1.8, SPACING: 0.42, SAMPLES: 4, ROWS: [0, 0.25, 0.52, 0.78, 1] };
 })();

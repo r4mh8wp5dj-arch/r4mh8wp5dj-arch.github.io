@@ -22,14 +22,16 @@
   .show-in { gap: 18px; }
   .show-text { font-size: 1.12rem; line-height: 1.5; }
   .pit-wrap { width: 92vw; }
-  .hud-score, #hud-score-cv { width: 200px; }
-  #hud-score-cv { height: 72px; }
+  .hud-score, #hud-score-cv { width: 230px; }
+  #hud-score-cv { height: 92px; margin-top: -20px; }
+  .hud-label { font-size: .8rem; }
   .home .foot { padding-bottom: 54vh; }
   .foot-bar { padding: 16px 16px 12px; }
   .cta .appstore img { height: 52px; }
   .foot-bar { grid-template-columns: 1fr; grid-template-areas: "social" "nav" "copy"; justify-items: center; gap: 12px; }
   .foot nav { justify-content: center; gap: 6px 18px; }
   .foot nav a { font-size: .76rem; }
+  body:has(.legal) .foot-bar { grid-template-columns: 1fr; justify-content: stretch; }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {

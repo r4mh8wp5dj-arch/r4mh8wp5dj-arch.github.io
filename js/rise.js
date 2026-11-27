@@ -5,11 +5,11 @@
   var me = document.currentScript, ROOT = me ? me.src.replace(/js\/rise\.js.*$/, '') : '';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fixed = root.getAttribute('data-rise') === 'fixed';
-  var VIEW = S.H * S.RES, WIDE = 300, MAX_STEP = 0.05, BAND_ROWS = 4;
+  var VIEW = S.H * S.RES, WIDE = 300, MAX_STEP = 0.05, BAND_ROWS = 260 / 14;
   var SPACE_FADE = 220, SIDE_FADE = 90, NIGHT_STARS = 0.0011, SUN_X = { wide: 0.17, narrow: 0.24 };
   var MOON_DROP = 20, MOON_RIGHT = 120;
-  var DUSK = [[0, null], [0.45, 0x1E1440], [0.75, 0x331F4D], [1, 0x573361]];
-  var SUNSET = [[0.08, S.spec.sky[0]], [0.3, S.spec.sky[1]], [0.55, S.spec.sky[2]], [0.78, S.spec.sky[3]], [1, S.spec.sky[4]]];
+  var DUSK = [[0, null], [0.4, 0x1C1440], [0.72, 0x2E1D52], [1, 0x45266A]];
+  var SUNSET = [[0.12, S.spec.sky[0]], [0.36, S.spec.sky[1]], [0.6, S.spec.sky[2]], [0.8, S.spec.sky[3]], [1, S.spec.sky[4]]];
   var WARM = [S.rgb(0xFFE6B8), S.rgb(0xF2D6A8)];
   var BOX = { blackhole: [129, 65], giant: [86, 54], rust: [26, 26], 'moon-ice': [25, 25], 'moon-amber': [14, 14], crescent: [55, 58] };
   var LAYOUT = {
@@ -49,9 +49,23 @@
   function layout() {
     var m = metrics(), key = m.unit + ':' + m.cols + ':' + m.rows;
     if (key === state.key) return;
+    m.base = state.unit === m.unit && state.cols === m.cols && state.base ? Math.min(state.base, m.rows) : m.rows;
     state = m;
     state.key = key;
     paint();
+  }
+
+  function lin(v) { return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+  function gam(v) { v = Math.max(0, Math.min(1, v)); return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; }
+  function lab(c) {
+    var r = lin(c[0]), g = lin(c[1]), b = lin(c[2]);
+    var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  }
+  function okMix(a, b, f) {
+    var p = lab(a), q = lab(b), L = p[0] + (q[0] - p[0]) * f, A = p[1] + (q[1] - p[1]) * f, B = p[2] + (q[2] - p[2]) * f;
+    var l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3), m = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3), s = Math.pow(L - 0.0894841775 * A - 1.291485548 * B, 3);
+    return [gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), gam(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
   }
 
   function seamColor(im) {
@@ -96,19 +110,21 @@
     var m = state;
     if (!m.cols || !m.rows || !ready()) return;
     var cols = m.cols, rows = m.rows, wide = cols > WIDE, bg = images[wide ? 'bg-wide' : 'bg-narrow'];
-    var spaceEnd = Math.min(rows, bg.naturalHeight), from = Math.max(0, spaceEnd - SPACE_FADE);
-    var span = Math.max(1, rows - from), tb = fixed ? 1 : Math.max(0.2, (rows - Math.min(VIEW, rows) - from) / span);
+    var base = fixed ? rows : m.base, extra = rows - base;
+    var spaceEnd = Math.min(base, bg.naturalHeight), from = Math.max(0, spaceEnd - SPACE_FADE);
+    var span = Math.max(1, base - from), tb = fixed ? 1 : Math.max(0.2, (base - Math.min(VIEW, base) - from) / span), J = Math.round(from + span * tb);
     var stops = DUSK.map(function (p) { return [p[0] * tb, p[1] === null ? seamColor(bg) : S.rgb(p[1])]; });
     if (!fixed) SUNSET.forEach(function (p) { stops.push([tb + (1 - tb) * p[0], S.rgb(p[1])]); });
     function pathAt(t) {
-      for (var i = 1; i < stops.length; i++) if (t <= stops[i][0]) return S.mix(stops[i - 1][1], stops[i][1], (t - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]));
+      for (var i = 1; i < stops.length; i++) if (t <= stops[i][0]) return okMix(stops[i - 1][1], stops[i][1], (t - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]));
       return stops[stops.length - 1][1];
     }
     var cv = new S.Canvas(cols, rows), bands = Math.max(4, Math.round(span / BAND_ROWS));
     for (var y = 0; y < rows; y++) {
-      var u = Math.max(0, (y - from) / span) * bands, low = Math.floor(u), f = u - low;
+      var yb = y < J ? y : y < J + extra ? J : y - extra, flat = y >= J && y < J + extra;
+      var u = Math.max(0, (yb - from) / span) * bands, low = Math.floor(u), f = flat ? 0 : u - low;
       var a = pathAt(Math.min(1, low / bands)), b = pathAt(Math.min(1, (low + 1) / bands));
-      for (var x = 0; x < cols; x++) cv.put(x, y, f > S.th(x, y) ? b : a);
+      for (var x = 0; x < cols; x++) cv.put(x, y, f > S.th(x, yb) ? b : a);
     }
     if (!fixed) {
       var rnd = new S.Random(0x7111 + cols), nightEnd = from + span * tb, count = Math.round(cols * (nightEnd - from) * NIGHT_STARS);
@@ -168,7 +184,7 @@
   var timer = 0;
   function later() { clearTimeout(timer); timer = setTimeout(layout, 140); }
   window.addEventListener('resize', later);
-  if (!fixed && window.ResizeObserver) new ResizeObserver(later).observe(root);
+  if (!fixed && window.ResizeObserver) new ResizeObserver(layout).observe(root);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) start(); });
   layout();
   start();

@@ -58,6 +58,14 @@
     ctx.closePath();
   }
   function shadeRgb(rgb, k, add) { return rgb.map(function (c) { return Math.max(0, Math.min(255, (c + (add || 0)) * k)); }); }
+  var RING_LUT = [0, 33, 50, 65, 77, 88, 98, 108, 117, 126, 135, 143, 150, 158, 165, 172, 178, 184, 190, 196, 202, 207, 212, 217, 221, 225, 229, 233, 236, 239, 242, 245, 247, 249, 251, 251], RING_STEP = 0.02875, RING_SAT = 0.93;
+  function ringOut(c) {
+    var l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    return c.map(function (v) {
+      var x = Math.max(0, l + (v - l) * RING_SAT) / RING_STEP, i = Math.floor(x);
+      return i >= RING_LUT.length - 1 ? RING_LUT[RING_LUT.length - 1] : RING_LUT[i] + (RING_LUT[i + 1] - RING_LUT[i]) * (x - i);
+    });
+  }
   function css(c, a) { return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + (a == null ? 1 : a) + ')'; }
 
   var SHAPES = {
@@ -381,8 +389,9 @@
   }
 
   function ring(ctx, cam, o) {
-    var gain = o.gain == null ? 1 : o.gain, flow = o.flow || 0;
-    var pal = o.palette || RING.rest, R = ringPoints(o), pts = R.pts, N = 360;
+    var bright = o.bright == null ? 1 : o.bright, flow = o.flow || 0, gray = o.gray || 0, chase = o.chase || 0, flash = o.flash || 0, fx = o.fx;
+    var pal = o.palette || RING.rest, R = ringPoints(o), pts = R.pts, N = 360, GT = [0.46, 0.47, 0.49];
+    if (o.gold) bright = 1.15 + 0.25 * (0.5 - 0.5 * Math.cos((o.breathe || 0) * 2 * Math.PI));
     function at(d) {
       for (var i = 1; i < R.acc.length; i++) {
         if (d <= R.acc[i]) {
@@ -392,11 +401,23 @@
       }
       return pts[0];
     }
+    function fr(v) { return v - Math.floor(v); }
+    function sm(a, b, v) { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); }
     function colorAt(u) {
-      var along = ((u - flow) % 1 + 1) % 1, x = along * RING.segments, i = Math.floor(x), f = x - i;
+      var along = fr(u - flow), x = along * RING.segments, i = Math.floor(x), f = x - i;
       var bl = f * f * (3 - 2 * f), a = pal[i % 4], b = pal[(i + 1) % 4];
-      var w = (1 - RING.wave + RING.wave * (0.5 + 0.5 * Math.cos(2 * Math.PI * f))) * gain;
-      return [0, 1, 2].map(function (k) { return Math.min(255, (a[k] + (b[k] - a[k]) * bl) * w); });
+      var w = (1 - RING.wave + RING.wave * (0.5 + 0.5 * Math.cos(2 * Math.PI * f))) * bright;
+      var c = [0, 1, 2].map(function (k) { var v = (a[k] + (b[k] - a[k]) * bl) / 255; return (v + (GT[k] - v) * gray) * w; });
+      if (fx) {
+        var p = fr(along * 2 - (o.fxT || 0) * 0.14) * fx.length, fi = Math.floor(p) % fx.length, fj = (fi + 1) % fx.length, ff = p - Math.floor(p);
+        c = [0, 1, 2].map(function (k) { var v = fx[fi][k] + (fx[fj][k] - fx[fi][k]) * ff; return v + (GT[k] - v) * gray; });
+      }
+      if (chase) {
+        var cb = fr((u - (o.chasePhase || 0)) * 2), tail = sm(0.8333, 1, cb), comet = Math.max(tail * tail, 1 - sm(0, 0.025, cb)) * chase;
+        c = [1, 0.93 + 0.07 * comet, 0.75 + 0.25 * comet].map(function (v, k) { return c[k] + (v - c[k]) * comet; });
+      }
+      if (flash) c = c.map(function (v) { return v + (1 - v) * flash; });
+      return ringOut(c);
     }
     var sp = [];
     for (var k = 0; k <= N; k++) { var p = at(k / N * R.len); sp.push(project(cam, p[0], p[1], p[2])); }
