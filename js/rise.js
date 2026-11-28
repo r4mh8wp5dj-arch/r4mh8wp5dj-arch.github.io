@@ -11,13 +11,15 @@
   var DUSK = [[0, null], [0.4, 0x1C1440], [0.72, 0x2E1D52], [1, 0x45266A]];
   var SUNSET = [[0.12, S.spec.sky[0]], [0.36, S.spec.sky[1]], [0.6, S.spec.sky[2]], [0.8, S.spec.sky[3]], [1, S.spec.sky[4]]];
   var WARM = [S.rgb(0xFFE6B8), S.rgb(0xF2D6A8)];
-  var BOX = { blackhole: [129, 65], giant: [86, 54], rust: [26, 26], 'moon-ice': [25, 25], 'moon-amber': [14, 14], crescent: [55, 58] };
+  var BOX = { 'bh-core': [48, 48], 'bh-core-s': [34, 34], giant: [86, 54], rust: [26, 26], saturn: [220, 128], 'moon-ice': [25, 25], 'moon-amber': [14, 14], 'moon-teal': [21, 21], 'moon-violet': [28, 29], 'moon-rose': [17, 16], crescent: [55, 58] };
+  var GLOW = [200, 120], ARCH = { w: 240, giant: [137, 113], rust: [18, 143] };
   var LAYOUT = {
-    wide: [['blackhole', 0.1, 100], ['giant', 0.76, 64], ['moon-amber', 0.26, 300], ['rust', 0.34, 400], ['moon-ice', 0.86, 340]],
-    narrow: [['blackhole', 0.04, 66], ['rust', 0.08, 380], ['giant', 0.58, 410], ['moon-ice', 0.84, 640]]
+    wide: { hole: [0.15, 0, 150, ''], arch: [1, -ARCH.w, 0], clear: 90,
+      fixed: [['saturn', 0, -70, 330], ['moon-amber', 0.2, 0, 236], ['moon-teal', 0.66, 0, 392]], above: [['moon-violet', 0.93, 70], ['moon-rose', 0.3, 52]] },
+    narrow: { hole: [0.04, 66, 98, '-s'], arch: [0.5, -ARCH.w / 2, 300], fixed: [['moon-ice', 0.84, 0, 640]] }
   };
   var images = {};
-  ['bg-wide', 'bg-narrow'].forEach(function (n) { images[n] = load(ROOT + 'assets/img/space/' + n + '.webp'); });
+  ['bg-wide', 'bg-narrow', 'bh-light', 'bh-light-s', 'arch'].forEach(function (n) { images[n] = load(ROOT + 'assets/img/space/' + n + '.webp'); });
   Object.keys(BOX).forEach(function (n) { images[n] = load(ROOT + 'assets/img/space/' + n + '.png'); });
   function load(src) { var im = new Image(); im.onload = function () { if (ready()) paint(); }; im.src = src; return im; }
   function ready() { return Object.keys(images).every(function (n) { return images[n].complete && images[n].naturalWidth; }); }
@@ -49,10 +51,52 @@
   function layout() {
     var m = metrics(), key = m.unit + ':' + m.cols + ':' + m.rows;
     if (key === state.key) return;
-    m.base = state.unit === m.unit && state.cols === m.cols && state.base ? Math.min(state.base, m.rows) : m.rows;
+    var same = state.unit === m.unit && state.cols === m.cols && state.base;
+    m.inserts = same ? state.inserts.slice() : [];
+    m.base = same ? state.base : m.rows;
+    if (same) resize(m, m.rows - state.rows);
     state = m;
     state.key = key;
     paint();
+  }
+
+  var anchor = null;
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest && e.target.closest('summary');
+    if (s && state.unit) anchor = Math.round((s.getBoundingClientRect().bottom - root.getBoundingClientRect().top) / state.unit);
+  }, true);
+  function pageOf(ins, b) {
+    var y = b;
+    ins.forEach(function (q) { if (q.y !== undefined) y += q.n * Math.max(0, Math.min(1, (b - q.y) / (q.stop - q.y))); });
+    return y;
+  }
+  function baseOf(ins, y) {
+    var lo = 0, hi = y;
+    for (var i = 0; i < 40; i++) { var mid = (lo + hi) / 2; if (pageOf(ins, mid) < y) lo = mid; else hi = mid; }
+    return hi;
+  }
+  function resize(m, d) {
+    if (d > 0) m.inserts.push({ page: anchor, n: d });
+    else if (d < 0) {
+      var left = -d;
+      while (left > 0 && m.inserts.length) {
+        var j = m.inserts.length - 1;
+        if (anchor !== null) m.inserts.forEach(function (q, k) { if (q.y !== undefined && m.inserts[j].y !== undefined && Math.abs(pageOf(m.inserts, q.y) - anchor) < Math.abs(pageOf(m.inserts, m.inserts[j].y) - anchor)) j = k; });
+        var take = Math.min(left, m.inserts[j].n);
+        m.inserts[j].n -= take; left -= take;
+        if (!m.inserts[j].n) m.inserts.splice(j, 1);
+      }
+      m.base -= left;
+    }
+    anchor = null;
+  }
+  function place(ins, from, J, stop) {
+    ins.forEach(function (q) {
+      if (q.y !== undefined) return;
+      var y = q.page === null ? J : baseOf(ins, q.page);
+      q.y = Math.floor(y < from || y >= stop - 8 ? J : y);
+      q.stop = stop;
+    });
   }
 
   function lin(v) { return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
@@ -110,7 +154,7 @@
     var m = state;
     if (!m.cols || !m.rows || !ready()) return;
     var cols = m.cols, rows = m.rows, wide = cols > WIDE, bg = images[wide ? 'bg-wide' : 'bg-narrow'];
-    var base = fixed ? rows : m.base, extra = rows - base;
+    var base = fixed ? rows : m.base;
     var spaceEnd = Math.min(base, bg.naturalHeight), from = Math.max(0, spaceEnd - SPACE_FADE);
     var span = Math.max(1, base - from), tb = fixed ? 1 : Math.max(0.2, (base - Math.min(VIEW, base) - from) / span), J = Math.round(from + span * tb);
     var stops = DUSK.map(function (p) { return [p[0] * tb, p[1] === null ? seamColor(bg) : S.rgb(p[1])]; });
@@ -119,21 +163,33 @@
       for (var i = 1; i < stops.length; i++) if (t <= stops[i][0]) return okMix(stops[i - 1][1], stops[i][1], (t - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]));
       return stops[stops.length - 1][1];
     }
-    var cv = new S.Canvas(cols, rows), bands = Math.max(4, Math.round(span / BAND_ROWS));
-    for (var y = 0; y < rows; y++) {
-      var yb = y < J ? y : y < J + extra ? J : y - extra, flat = y >= J && y < J + extra;
-      var u = Math.max(0, (yb - from) / span) * bands, low = Math.floor(u), f = flat ? 0 : u - low;
+    var cv = new S.Canvas(cols, base), bands = Math.max(4, Math.round(span / BAND_ROWS)), ins = m.inserts || [];
+    function bandRow(c, y, yb) {
+      var u = Math.max(0, (yb - from) / span) * bands, low = Math.floor(u), f = u - low;
       var a = pathAt(Math.min(1, low / bands)), b = pathAt(Math.min(1, (low + 1) / bands));
-      for (var x = 0; x < cols; x++) cv.put(x, y, f > S.th(x, yb) ? b : a);
+      for (var x = 0; x < cols; x++) c.put(x, y, f > S.th(x, y) ? b : a);
+    }
+    for (var y = 0; y < base; y++) bandRow(cv, y, y);
+    if (!fixed) {
+      var block = Math.min(VIEW, base), sunX = Math.round(cols * (wide ? SUN_X.wide : SUN_X.narrow)), sunY = base - block + S.spec.sun.y * VIEW;
+      S.sun(cv, sunX, sunY, S.spec.sun);
+      place(ins, from, J, Math.max(from + 9, Math.floor(sunY - S.spec.sun.radius * S.RES * 2)));
+    }
+    if (ins.length && rows !== base) {
+      var out = new S.Canvas(cols, rows), row = cols * 4, lo = Math.min.apply(null, ins.map(function (q) { return q.y; })), shift = rows - base;
+      for (var yy = 0; yy < rows; yy++) {
+        var src = yy < lo ? yy : yy - shift >= ins[0].stop ? yy - shift : -1;
+        if (src >= 0) out.px.set(cv.px.subarray(src * row, (src + 1) * row), yy * row);
+        else bandRow(out, yy, baseOf(ins, yy));
+      }
+      cv = out;
     }
     if (!fixed) {
       var rnd = new S.Random(0x7111 + cols), nightEnd = from + span * tb, count = Math.round(cols * (nightEnd - from) * NIGHT_STARS);
       for (var i = 0; i < count; i++) {
         var sy = from + Math.floor(rnd.next() * (nightEnd - from)), sx = Math.floor(rnd.next() * cols);
-        cv.put(sx, sy, WARM[i % 2], (0.3 + rnd.next() * 0.4) * (1 - (sy - from) / (nightEnd - from)));
+        cv.put(sx, Math.round(pageOf(ins, sy)), WARM[i % 2], (0.3 + rnd.next() * 0.4) * (1 - (sy - from) / (nightEnd - from)));
       }
-      var block = Math.min(VIEW, rows), sunX = Math.round(cols * (wide ? SUN_X.wide : SUN_X.narrow));
-      S.sun(cv, sunX, rows - block + S.spec.sun.y * VIEW, S.spec.sun);
     }
     sky.width = cols; sky.height = rows;
     sky.style.width = cols * m.unit + 'px';
@@ -142,10 +198,25 @@
     g.putImageData(new ImageData(cv.px, cols, rows), 0, 0);
     g.imageSmoothingEnabled = false;
     g.drawImage(faded(bg, cols, rows), Math.floor((cols - bg.naturalWidth) / 2), 0);
-    LAYOUT[wide ? 'wide' : 'narrow'].forEach(function (p) {
-      var im = images[p[0]], px = Math.round(cols * p[1]), py = p[2];
-      if (py + BOX[p[0]][1] < rows) g.drawImage(im, px, py);
-    });
+    var L = LAYOUT[wide ? 'wide' : 'narrow'], put = [];
+    var hx = Math.round(cols * L.hole[0]) + L.hole[1], hy = L.hole[2];
+    var ax = Math.max(Math.round(cols * L.arch[0]) + L.arch[1], L.clear ? Math.round(cols / 2) + L.clear : -Infinity), ay = L.arch[2];
+    g.globalCompositeOperation = 'lighter';
+    if (ay + images.arch.naturalHeight < rows) g.drawImage(images.arch, ax, ay);
+    g.globalCompositeOperation = 'source-over';
+    var core = 'bh-core' + L.hole[3];
+    g.drawImage(images[core], hx - BOX[core][0] / 2, hy - BOX[core][1] / 2);
+    g.globalCompositeOperation = 'lighter';
+    if (hy + GLOW[1] < rows) g.drawImage(images['bh-light' + L.hole[3]], hx - GLOW[0], hy - GLOW[1]);
+    g.globalCompositeOperation = 'source-over';
+    put.push(['giant', ax + ARCH.giant[0], ay + ARCH.giant[1]], ['rust', ax + ARCH.rust[0], ay + ARCH.rust[1]]);
+    L.fixed.forEach(function (p) { put.push([p[0], Math.round(cols * p[1]) + p[2], p[3]]); });
+    var show = document.querySelector('.show');
+    if (!fixed && show && L.above) {
+      var st = Math.round((show.getBoundingClientRect().top - root.getBoundingClientRect().top) / m.unit);
+      L.above.forEach(function (p) { put.push([p[0], Math.round(cols * p[1]), st - p[2]]); });
+    }
+    put.forEach(function (p) { if (p[2] + BOX[p[0]][1] < rows) g.drawImage(images[p[0]], Math.round(p[1]), p[2]); });
     var anchor = document.querySelector('[data-moon]');
     if (!fixed && anchor && wide) {
       var my = Math.round((anchor.getBoundingClientRect().top - root.getBoundingClientRect().top) / m.unit) + MOON_DROP;
