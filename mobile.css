@@ -4,7 +4,8 @@
   .gem { width: 6px; height: 6px; }
   .bar .lang-ico { display: none; }
   .bar .lang summary { height: 36px; padding: 0 2px; font-size: .76rem; }
-  .hero-in { padding: 76px var(--gut) 12vh; gap: 16px; }
+  html { background: var(--space-phone); }
+  .hero-in { justify-content: flex-start; padding: 96px var(--gut) 12vh; gap: 16px; }
   .title { width: min(62vw, 24vh * 1.52); }
   .pitch { font-size: 1rem; max-width: 34ch; }
   .appstore img { height: 50px; }

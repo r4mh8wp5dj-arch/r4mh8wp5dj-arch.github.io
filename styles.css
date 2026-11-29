@@ -19,6 +19,7 @@
   --purple: #A345FF;
   --purple-d: #701FD9;
   --space: #05030A;
+  --space-phone: #170C18;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --gut: clamp(16px, 5vw, 64px);
 }
@@ -179,6 +180,7 @@ body:has(.legal) .foot-bar { width: min(860px, 100%); grid-template-columns: aut
 .sub .foot { z-index: 3; }
 .page { display: grid; justify-items: center; align-content: start; padding: clamp(28px, 8vh, 88px) var(--gut) 0; }
 .page .panel { border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .14), 0 22px 40px rgba(4, 8, 24, .45); }
+.page .cta-panel { border-top: 0; border-radius: 0; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .16), 0 22px 40px rgba(4, 8, 24, .45); }
 .legal { align-content: start; }
 .legal .panel { width: min(860px, 100%); }
 

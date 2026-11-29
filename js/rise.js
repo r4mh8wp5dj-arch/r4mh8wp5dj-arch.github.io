@@ -5,18 +5,19 @@
   var me = document.currentScript, ROOT = me ? me.src.replace(/js\/rise\.js.*$/, '') : '';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fixed = root.getAttribute('data-rise') === 'fixed';
-  var VIEW = S.H * S.RES, WIDE = 300, MAX_STEP = 0.05, BAND_ROWS = 260 / 14;
+  var VIEW = S.H * S.RES, WIDE = 700, MAX_STEP = 0.05, BAND_ROWS = 260 / 14;
   var SPACE_FADE = 220, SIDE_FADE = 90, NIGHT_STARS = 0.0011, SUN_X = { wide: 0.17, narrow: 0.24 };
   var MOON_DROP = 20, MOON_RIGHT = 120;
   var DUSK = [[0, null], [0.4, 0x1C1440], [0.72, 0x2E1D52], [1, 0x45266A]];
   var SUNSET = [[0.12, S.spec.sky[0]], [0.36, S.spec.sky[1]], [0.6, S.spec.sky[2]], [0.8, S.spec.sky[3]], [1, S.spec.sky[4]]];
   var WARM = [S.rgb(0xFFE6B8), S.rgb(0xF2D6A8)];
   var BOX = { 'bh-core': [48, 48], 'bh-core-s': [34, 34], giant: [86, 54], rust: [26, 26], saturn: [220, 128], 'moon-ice': [25, 25], 'moon-amber': [14, 14], 'moon-teal': [21, 21], 'moon-violet': [28, 29], 'moon-rose': [17, 16], crescent: [55, 58] };
+  var TITLE_HOLE = { pit: 0.27, x: 0.42, y: 0.8 }, ARCH_FADE = 70, BADGE_GAP = 24;
   var GLOW = [200, 120], ARCH = { w: 240, giant: [137, 113], rust: [18, 143] };
   var LAYOUT = {
     wide: { hole: [0.15, 0, 150, ''], arch: [1, -ARCH.w, 0], clear: 90,
       fixed: [['saturn', 0, -70, 330], ['moon-amber', 0.2, 0, 236], ['moon-teal', 0.66, 0, 392]], above: [['moon-violet', 0.93, 70], ['moon-rose', 0.3, 52]] },
-    narrow: { hole: [0.04, 66, 98, '-s'], arch: [0.5, -ARCH.w / 2, 300], fixed: [['moon-ice', 0.84, 0, 640]] }
+    narrow: { hole: [0.04, 66, 98, '-s'], arch: [1, -ARCH.w, 300], fixed: [['moon-ice', 0.84, 0, 640]], above: [['moon-violet', 0.07, -34]] }
   };
   var images = {};
   ['bg-wide', 'bg-narrow', 'bh-light', 'bh-light-s', 'arch'].forEach(function (n) { images[n] = load(ROOT + 'assets/img/space/' + n + '.webp'); });
@@ -44,7 +45,7 @@
     var dpr = Math.min(window.devicePixelRatio || 1, 3);
     var k = Math.max(1, Math.round(vh * dpr / VIEW)), unit = k / dpr;
     var w = root.clientWidth || window.innerWidth;
-    var h = fixed ? vh : Math.max(vh, root.clientHeight);
+    var h = Math.max(vh, root.clientHeight);
     return { unit: unit, cols: Math.ceil(w / unit), rows: Math.ceil(h / unit), dpr: dpr, k: k };
   }
 
@@ -150,10 +151,26 @@
     return c;
   }
 
+  var edgedArch = null;
+  function edged(im) {
+    if (edgedArch) return edgedArch;
+    var c = document.createElement('canvas');
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    var g = c.getContext('2d'), gx = g.createLinearGradient(0, 0, ARCH_FADE, 0);
+    g.drawImage(im, 0, 0);
+    g.globalCompositeOperation = 'destination-in';
+    gx.addColorStop(0, 'rgba(0,0,0,0)');
+    gx.addColorStop(1, 'rgba(0,0,0,1)');
+    g.fillStyle = gx;
+    g.fillRect(0, 0, c.width, c.height);
+    edgedArch = c;
+    return c;
+  }
+
   function paint() {
     var m = state;
     if (!m.cols || !m.rows || !ready()) return;
-    var cols = m.cols, rows = m.rows, wide = cols > WIDE, bg = images[wide ? 'bg-wide' : 'bg-narrow'];
+    var cols = m.cols, rows = m.rows, wide = cols * m.unit > WIDE, bg = images[wide ? 'bg-wide' : 'bg-narrow'];
     var base = fixed ? rows : m.base;
     var spaceEnd = Math.min(base, bg.naturalHeight), from = Math.max(0, spaceEnd - SPACE_FADE);
     var span = Math.max(1, base - from), tb = fixed ? 1 : Math.max(0.2, (base - Math.min(VIEW, base) - from) / span), J = Math.round(from + span * tb);
@@ -199,10 +216,16 @@
     g.imageSmoothingEnabled = false;
     g.drawImage(faded(bg, cols, rows), Math.floor((cols - bg.naturalWidth) / 2), 0);
     var L = LAYOUT[wide ? 'wide' : 'narrow'], put = [];
-    var hx = Math.round(cols * L.hole[0]) + L.hole[1], hy = L.hole[2];
-    var ax = Math.max(Math.round(cols * L.arch[0]) + L.arch[1], L.clear ? Math.round(cols / 2) + L.clear : -Infinity), ay = L.arch[2];
+    var hx = Math.round(cols * L.hole[0]) + L.hole[1], hy = L.hole[2], title = document.querySelector('.title');
+    if (!wide && !fixed && title) {
+      var tr = title.getBoundingClientRect(), rr = root.getBoundingClientRect();
+      hx = Math.round((tr.left - rr.left + tr.width * TITLE_HOLE.pit) * TITLE_HOLE.x / m.unit);
+      hy = Math.round((tr.top - rr.top + tr.height * TITLE_HOLE.y) / m.unit);
+    }
+    var ax = Math.max(Math.round(cols * L.arch[0]) + L.arch[1], L.clear ? Math.round(cols / 2) + L.clear : -Infinity), ay = L.arch[2], badge = document.querySelector('.hero .appstore');
+    if (!wide && !fixed && badge) ay = Math.max(ay, Math.round((badge.getBoundingClientRect().bottom - root.getBoundingClientRect().top) / m.unit) + BADGE_GAP - ARCH.giant[1]);
     g.globalCompositeOperation = 'lighter';
-    if (ay + images.arch.naturalHeight < rows) g.drawImage(images.arch, ax, ay);
+    if (ay + images.arch.naturalHeight < rows) g.drawImage(ax > 0 ? edged(images.arch) : images.arch, ax, ay);
     g.globalCompositeOperation = 'source-over';
     var core = 'bh-core' + L.hole[3];
     g.drawImage(images[core], hx - BOX[core][0] / 2, hy - BOX[core][1] / 2);
