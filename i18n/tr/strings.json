@@ -43,6 +43,7 @@
   "about.gameP1": "<span lang=\"en\">Block Pit</span>, iPhone için ücretsiz bir 3D blok bulmaca oyunudur. Renkli parçaları <span lang=\"en\">pit</span> adı verilen küçük oyun alanına yerleştirir, aynı renkteki blokları eşleştirerek patlatır ve zincirleme patlamalarla yüksek puanlar kazanırsın.",
   "about.gameP2": "Her hamlede basınç artar. Basınç sınırına ulaşıldığında alttan yeni bir blok sırası eklenir ve bloklar yukarı itilir. Blokları patlatarak yığının yükselmesini önlemelisin. Bloklar oyun alanının üst sınırını aşarsa oyun biter.",
   "about.devH": "Geliştirici",
+  "about.devP": "Bağımsız bir geliştiriciyim. Kod, görseller ve müzikler dahil oyundaki neredeyse her şeyi kendim yaptım. Yalnızca logoyu başkası tasarladı.",
   "privacy.effK": "Yürürlük",
   "privacy.effV": "1 Ekim 2026",
   "privacy.updK": "Son güncelleme",

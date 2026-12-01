@@ -181,7 +181,6 @@ body:has(.legal) .foot-bar { width: min(860px, 100%); grid-template-columns: aut
 .sub .foot { z-index: 3; }
 .page { display: grid; justify-items: center; align-content: start; padding: clamp(28px, 8vh, 88px) var(--gut) 0; }
 .page .panel { border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .14), 0 22px 40px rgba(4, 8, 24, .45); }
-.page .cta-panel { border-top: 0; border-radius: 0; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .16), 0 22px 40px rgba(4, 8, 24, .45); }
 .legal { align-content: start; }
 .legal .panel { width: min(860px, 100%); }
 
@@ -190,7 +189,8 @@ body:has(.legal) .foot-bar { width: min(860px, 100%); grid-template-columns: aut
 .toc li { counter-increment: toc; break-inside: avoid; }
 .toc a { display: flex; gap: 10px; padding: 4px 0; font-size: .95rem; font-weight: 400 !important; color: rgba(255, 255, 255, .9); text-decoration: none; }
 .toc a::before { content: counter(toc, decimal-leading-zero); font-weight: 700; color: #FFE27A; }
-.toc a:hover, .toc a.here { color: #fff; text-decoration: underline; }
+.toc a.here { color: #fff; }
+@media (hover: hover) { .toc a:hover { color: #fff; text-decoration: underline; } }
 .prose h2 { display: flex; gap: 12px; align-items: baseline; margin: 40px 0 12px; font-size: clamp(1.05rem, 2.2vw, 1.25rem); line-height: 1.25; letter-spacing: .08em; scroll-margin-top: 24px; }
 .prose h2 i { font-style: normal; color: #FFE27A; }
 .prose h3 { font-size: 1rem; margin: 16px 0 8px; letter-spacing: .08em; }
